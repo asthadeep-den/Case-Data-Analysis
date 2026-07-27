@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Ledger — 150 Case Sprint</title>
+<meta name="description" content="A 150-case, self-paced data-analysis sprint. Own the analysis first — SQL, Excel, Tableau — then let AI pressure-test it." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #12141a;
+    --ink-raised: #1a1d25;
+    --ink-deep: #0a0b0e;
+    --slate: #262a35;
+    --slate-line: #383d4a;
+    --bone: #e8e3d8;
+    --bone-dim: #9a988f;
+    --football: #5c8a63;
+    --football-dim: #3a5940;
+    --geography: #b8874f;
+    --geography-dim: #6e5334;
+    --sociopolitical: #6b7bb0;
+    --sociopolitical-dim: #414a6b;
+    --business: #a35a52;
+    --business-dim: #603634;
+    --climate: #4a8f8a;
+    --climate-dim: #2c5652;
+    --csr: #8a9a4f;
+    --csr-dim: #4f5a2c;
+    --indiapolitics: #c15b2f;
+    --indiapolitics-dim: #6e341b;
+    --finance: #3f6a8a;
+    --finance-dim: #263f52;
+    --marketing: #8a4f7a;
+    --marketing-dim: #4f2c47;
+    --font-display: "Fraunces", ui-serif, Georgia, serif;
+    --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--bone); color: var(--ink); }
+  a { color: inherit; }
+  img, svg { display: block; }
+  button { font-family: inherit; cursor: pointer; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 640px) { .wrap { padding: 0 18px; } }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(18,20,26,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--slate-line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+  }
+  .logo { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.02em; }
+  .logo span { color: var(--football); }
+  .nav-links { display: flex; align-items: center; gap: 28px; }
+  .nav-links a {
+    text-decoration: none; font-size: 13px; color: var(--bone-dim);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--bone); }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .progress-pill {
+    font-family: var(--font-mono); font-size: 11px; color: var(--bone-dim);
+    border: 1px solid var(--slate-line); border-radius: 999px; padding: 5px 12px;
+  }
+  .btn {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 9px 18px; border-radius: 999px; border: 1px solid var(--slate-line);
+    background: transparent; color: var(--bone); text-decoration: none;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--bone-dim); }
+  .btn-solid { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  .btn-solid:hover { background: #f4f1ea; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+
+  /* ---------- REVEAL ---------- */
+  [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  [data-reveal].in-view { opacity: 1; transform: translateY(0); }
+
+  /* ---------- HERO ---------- */
+  .hero { padding: 72px 0 40px; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(circle at 78% 18%, rgba(107,123,176,0.14), transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(92,138,99,0.10), transparent 45%);
+  }
+  h1.display {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(40px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.01em;
+    margin: 14px 0 18px; color: var(--bone);
+  }
+  .hero p.sub { max-width: 560px; font-size: 16px; line-height: 1.6; color: var(--bone-dim); margin: 0 0 32px; }
+
+  .disc-stage {
+    position: relative; margin-top: 40px; display: flex; justify-content: center;
+    padding-bottom: 30px;
+  }
+  .disc-wrap { position: relative; width: min(560px, 100%); aspect-ratio: 1 / 1; }
+  .disc-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; pointer-events: none;
+  }
+  .disc-center .num { font-family: var(--font-display); font-size: clamp(40px, 8vw, 64px); font-weight: 600; }
+  .disc-center .lbl { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--bone-dim); margin-top: 4px; }
+
+  .bubble {
+    position: absolute; background: var(--ink-raised); border: 1px solid var(--slate-line);
+    border-radius: 14px; padding: 10px 14px; min-width: 128px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    animation: float 6s ease-in-out infinite;
+  }
+  .bubble .b-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bone-dim); }
+  .bubble .b-value { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-top: 2px; }
+  .bubble .b-sub { font-family: var(--font-mono); font-size: 10px; color: var(--bone-dim); }
+  .bubble-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  .explore-cta { display: flex; justify-content: center; margin-top: 8px; }
+
+  /* ---------- STORY ---------- */
+  .story {
+    background: var(--ink-deep); padding: 110px 0; position: relative; overflow: hidden;
+    border-top: 1px solid var(--slate-line); border-bottom: 1px solid var(--slate-line);
+  }
+  .grid-bg {
+    position: absolute; inset: 0; opacity: 0.5;
+    background-image:
+      linear-gradient(rgba(232,227,216,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,227,216,0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    animation: drift 26s linear infinite;
+  }
+  @keyframes drift { from { background-position: 0 0; } to { background-position: 42px 42px; } }
+  .story-inner { position: relative; max-width: 640px; }
+  .story h2 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); font-weight: 600; margin: 0 0 18px; }
+  .story p { color: var(--bone-dim); line-height: 1.7; margin: 0 0 14px; font-size: 15px; }
+  .play-btn {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
+    background: var(--bone); color: var(--ink); border-radius: 999px; padding: 10px 10px 10px 20px;
+    font-size: 13px; font-weight: 600; border: none;
+  }
+  .play-btn .ic {
+    width: 26px; height: 26px; border-radius: 999px; background: var(--football);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .phases { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .phase-chip {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    border: 1px solid var(--slate-line); border-radius: 999px; padding: 6px 12px; color: var(--bone-dim);
+  }
+  .phase-chip b { color: var(--bone); font-weight: 600; }
+
+  /* ---------- WHY ---------- */
+  .why { padding: 0; }
+  .why-grid { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+  @media (max-width: 780px) { .why-grid { grid-template-columns: 1fr; } }
+  .why-panel { padding: 70px 40px; min-height: 420px; position: relative; overflow: hidden; }
+  .why-panel.own { background: linear-gradient(160deg, #1c1f28, #14161d); }
+  .why-panel.ai { background: linear-gradient(160deg, #1d2130, #14161d); }
+  .why-eyebrow { display: flex; gap: 8px; margin-bottom: 14px; }
+  .why-dot { width: 8px; height: 8px; border-radius: 999px; }
+  .why-panel h3 {
+    font-family: var(--font-display); font-size: clamp(30px, 5vw, 46px); font-weight: 700; margin: 0 0 14px;
+  }
+  .why-panel p.desc { color: var(--bone-dim); font-size: 14px; line-height: 1.6; max-width: 320px; }
+  .why-chart { margin-top: 34px; height: 90px; width: 100%; max-width: 320px; }
+  .why-divider {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+    width: 54px; height: 54px; border-radius: 999px; background: var(--ink);
+    border: 1px solid var(--slate-line); display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  }
+  @media (max-width: 780px) { .why-divider { display: none; } }
+
+  /* ---------- EXPLORE ---------- */
+  .explore {
+    background: linear-gradient(160deg, var(--sociopolitical-dim), #2a3050 60%, var(--ink));
+    padding: 90px 0 70px;
+  }
+  .explore-head { text-align: center; max-width: 560px; margin: 0 auto 34px; }
+  .explore-head h2 { font-family: var(--font-display); font-size: clamp(28px, 4.5vw, 44px); font-weight: 700; margin: 0 0 10px; }
+  .explore-head p { color: rgba(232,227,216,0.75); font-size: 14px; }
+  .explore-actions { display: flex; justify-content: center; gap: 12px; margin-bottom: 44px; flex-wrap: wrap; }
+  .btn-ghost-light { border-color: rgba(232,227,216,0.35); }
+  .btn-ghost-light:hover { border-color: var(--bone); }
+
+  .filter-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 30px;
+  }
+  .filter-pill {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 7px 16px; border-radius: 999px; border: 1px solid rgba(232,227,216,0.25);
+    background: rgba(255,255,255,0.03); color: var(--bone); transition: all 0.2s;
+  }
+  .filter-pill.active { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+
+  .case-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px;
+    max-height: 640px; overflow-y: auto; padding: 4px 4px 8px;
+  }
+  .case-card {
+    background: rgba(10,11,14,0.55); border: 1px solid rgba(232,227,216,0.14); border-radius: 12px;
+    padding: 16px; text-align: left; transition: border-color 0.2s, transform 0.2s;
+  }
+  .case-card:hover { border-color: rgba(232,227,216,0.4); transform: translateY(-2px); }
+  .case-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .case-day { font-family: var(--font-mono); font-size: 11px; color: var(--bone-dim); }
+  .status-dot { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(232,227,216,0.3); display: flex; align-items: center; justify-content: center; font-size: 9px; }
+  .status-dot.done { background: var(--bone); color: var(--ink); border-color: var(--bone); font-weight: 700; }
+  .status-dot.in-progress { background: transparent; }
+  .case-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; margin: 0 0 8px; line-height: 1.25; color: #f4c95d; }
+  .case-brief { font-size: 12.5px; color: var(--bone-dim); line-height: 1.55; margin: 0 0 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .case-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(232,227,216,0.2); color: var(--bone-dim); }
+  .domain-tag { font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+
+  .empty-state { text-align: center; color: rgba(232,227,216,0.6); padding: 40px 0; font-size: 13px; grid-column: 1 / -1; }
+
+  /* ---------- MODAL ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5,6,8,0.75); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
+    background: var(--ink-raised); border: 1px solid var(--slate-line); border-radius: 16px; padding: 28px;
+  }
+  .modal-close { float: right; background: none; border: none; color: var(--bone-dim); font-size: 18px; }
+  .modal h4 { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin: 14px 0 10px; clear: both; }
+  .modal .m-brief { color: var(--bone-dim); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .m-box { background: var(--ink); border: 1px solid var(--slate-line); border-radius: 10px; padding: 12px 14px; }
+  .m-box .m-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bone-dim); margin-bottom: 6px; }
+  .ai-box { background: rgba(107,123,176,0.12); border: 1px solid var(--sociopolitical-dim); border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .ai-box .m-label { color: var(--sociopolitical); }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-actions button { flex: 1; }
+
+  /* ---------- GET STARTED ---------- */
+  .get-started { padding: 90px 0; }
+  .gs-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 50px; align-items: start; }
+  @media (max-width: 780px) { .gs-grid { grid-template-columns: 1fr; } }
+  .get-started h2 { font-family: var(--font-display); font-size: clamp(30px, 4.5vw, 44px); font-weight: 700; margin: 0 0 14px; }
+  .get-started p.lead { color: var(--bone-dim); font-size: 14px; line-height: 1.7; max-width: 380px; }
+  .gs-form { background: var(--ink-raised); border: 1px solid var(--slate-line); border-radius: 16px; padding: 26px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bone-dim); margin-bottom: 6px; }
+  .field select, .field textarea, .field input {
+    width: 100%; background: var(--ink); border: 1px solid var(--slate-line); border-radius: 8px;
+    padding: 10px 12px; color: var(--bone); font-family: var(--font-sans); font-size: 13px; resize: none;
+  }
+  .field select:focus, .field textarea:focus, .field input:focus { outline: none; border-color: var(--bone-dim); }
+  .gs-submit { width: 100%; justify-content: center; margin-top: 4px; }
+  .gs-success { display: none; text-align: center; padding: 20px 0; }
+  .gs-success.show { display: block; }
+  .gs-success .num { font-family: var(--font-display); font-size: 36px; font-weight: 600; }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    background: var(--ink-deep); border-top: 1px solid var(--slate-line); padding: 60px 0 30px;
+  }
+  .foot-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; }
+  .foot-tagline {
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+    font-size: clamp(30px, 6.5vw, 68px); line-height: 0.98; color: var(--geography); max-width: 640px;
+  }
+  .foot-brand p { color: var(--bone-dim); font-size: 13px; max-width: 260px; line-height: 1.6; margin-top: 8px; }
+  .foot-bottom {
+    display: flex; justify-content: space-between; margin-top: 50px; padding-top: 20px;
+    border-top: 1px solid var(--slate-line); font-family: var(--font-mono); font-size: 11px; color: var(--bone-dim);
+    flex-wrap: wrap; gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="logo">THE <span>LEDGER</span></div>
+    <nav class="nav-links">
+      <a href="#story">How it works</a>
+      <a href="#why">Own vs AI</a>
+      <a href="#explore">150 cases</a>
+    </nav>
+    <div class="nav-right">
+      <span class="progress-pill" id="navProgress">0 / 150</span>
+      <a class="btn" href="#get-started">View progress</a>
+      <a class="btn btn-solid" href="#" id="startCaseBtn">Start next case</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>150-case, self-paced sprint</p>
+    <h1 class="display" data-reveal>OWN THE ANALYSIS.<br/>THEN ASK AI.</h1>
+    <p class="sub" data-reveal>The Ledger is a 150-case sprint across football, geography, socio-political issues, business, climate, CSR, India policy, deep finance, and marketing — SQL, Excel, and Tableau first, AI second, always a deliverable at the end.</p>
+
+    <div class="disc-stage" data-reveal>
+      <div class="disc-wrap">
+        <svg id="discSvg" viewBox="0 0 560 560" width="100%" height="100%"></svg>
+        <div class="disc-center">
+          <div class="num" id="discCenterNum">0/150</div>
+          <div class="lbl">cases closed</div>
+        </div>
+        <div class="bubble" id="bubble-football" style="top:2%; left:6%; animation-delay:0s;">
+          <span class="b-label"><span class="bubble-dot" style="background:var(--football)"></span>Football &amp; Sports</span>
+          <div class="b-value">25</div>
+          <div class="b-sub" data-done-for="football">0 closed</div>
+        </div>
+        <div class="bubble" id="bubble-geography" style="top:6%; right:2%; animation-delay:1.2s;">
+          <span class="b-label"><span class="bubble-dot" style="background:var(--geography)"></span>Geography</span>
+          <div class="b-value">25</div>
+          <div class="b-sub" data-done-for="geography">0 closed</div>
+        </div>
+        <div class="bubble" id="bubble-sociopolitical" style="bottom:4%; left:0%; animation-delay:2.4s;">
+          <span class="b-label"><span class="bubble-dot" style="background:var(--sociopolitical)"></span>Socio-Political</span>
+          <div class="b-value">25</div>
+          <div class="b-sub" data-done-for="sociopolitical">0 closed</div>
+        </div>
+        <div class="bubble" id="bubble-business" style="bottom:0%; right:6%; animation-delay:3.6s;">
+          <span class="b-label"><span class="bubble-dot" style="background:var(--business)"></span>Business</span>
+          <div class="b-value">25</div>
+          <div class="b-sub" data-done-for="business">0 closed</div>
+        </div>
+      </div>
+    </div>
+    <div class="explore-cta">
+      <a class="btn btn-solid" href="#explore">Explore all 150 cases</a>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="grid-bg"></div>
+  <div class="wrap story-inner" data-reveal>
+    <p class="eyebrow">Bleed and Build</p>
+    <h2>Do the work first.</h2>
+    <p>Every case runs on the same rule: brain first, no AI until the finding is locked. Pull the data apart yourself in SQL, Excel, or Tableau, form a real opinion about what it means, and only then bring AI in — to pressure-test the conclusion, not to write it.</p>
+    <p>That order is the entire point. Reverse it and you've practiced prompting, not analysis.</p>
+    <div class="phases">
+      <span class="phase-chip">01 <b>Observe</b></span>
+      <span class="phase-chip">02 <b>Decode</b></span>
+      <span class="phase-chip">03 <b>Opine</b></span>
+      <span class="phase-chip">04 <b>Research</b></span>
+      <span class="phase-chip">05 <b>Synthesize</b></span>
+      <span class="phase-chip">06 <b>Build</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="why-grid">
+    <div class="why-panel own" data-reveal>
+      <div class="why-eyebrow"><span class="why-dot" style="background:var(--football)"></span><span class="why-dot" style="background:var(--geography)"></span><span class="why-dot" style="background:var(--business)"></span></div>
+      <h3>OWN PASS</h3>
+      <p class="desc">SQL queries, an Excel model, a Tableau cut — messy, exploratory, entirely yours. This is where the real finding gets made.</p>
+      <svg class="why-chart" viewBox="0 0 320 90"><polyline points="0,60 30,40 60,55 90,20 120,45 150,15 180,50 210,25 240,60 270,30 300,48 320,20" fill="none" stroke="var(--bone-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="why-panel ai" data-reveal>
+      <div class="why-eyebrow"><span class="why-dot" style="background:var(--sociopolitical)"></span></div>
+      <h3>AI ASSIST</h3>
+      <p class="desc">Only after the finding is locked: AI pressure-tests it, argues the counter-case, and helps frame the recommendation.</p>
+      <svg class="why-chart" viewBox="0 0 320 90"><path d="M0,60 C60,20 100,20 160,45 C220,70 260,20 320,30" fill="none" stroke="var(--sociopolitical)" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="why-divider">→</div>
+  </div>
+</section>
+
+<section class="explore" id="explore">
+  <div class="wrap">
+    <div class="explore-head" data-reveal>
+      <h2>Explore The Ledger</h2>
+      <p>Filter all 150 cases by domain, tool, or status — click any card for the full brief.</p>
+    </div>
+    <div class="explore-actions" data-reveal>
+      <a class="btn btn-ghost-light" href="#why">How it works</a>
+      <a class="btn btn-ghost-light" href="#get-started">Get started</a>
+    </div>
+
+    <div class="filter-row" id="domainFilters" data-reveal></div>
+    <div class="filter-row" id="toolFilters" data-reveal></div>
+
+    <div class="case-grid" id="caseGrid" data-reveal></div>
+  </div>
+</section>
+
+<section class="get-started" id="get-started">
+  <div class="wrap gs-grid">
+    <div data-reveal>
+      <p class="eyebrow">Get started</p>
+      <h2>Pick a domain. Start today.</h2>
+      <p class="lead">No sign-up, nothing sent anywhere — this just finds your next open case in the domain you choose and marks it in progress, right here in this browser.</p>
+    </div>
+    <div class="gs-form" data-reveal>
+      <form id="gsForm">
+        <div class="field">
+          <label for="gsDomain">Start with</label>
+          <select id="gsDomain">
+            <option value="football">Football &amp; Sports</option>
+            <option value="geography">Geography &amp; Geopolitics</option>
+            <option value="sociopolitical">Socio-Political</option>
+            <option value="business">Business</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gsNote">Note to future you (optional)</label>
+          <textarea id="gsNote" rows="3" placeholder="What are you hoping to get out of today's case?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-solid gs-submit">Start next case</button>
+      </form>
+      <div class="gs-success" id="gsSuccess">
+        <div class="num" id="gsDayNum">Day 001</div>
+        <p style="color:var(--bone-dim); font-size:13px; margin:6px 0 16px;" id="gsCaseTitle"></p>
+        <button class="btn btn-solid" id="gsViewBtn" style="width:100%; justify-content:center;">Open this case</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-tagline">OWN THE ANALYSIS.<br/>THEN ASK AI.</div>
+      <div class="foot-brand">
+        <div class="logo">THE <span>LEDGER</span></div>
+        <p>A 150-case, self-paced sprint for consulting-grade data analysis — football &amp; sports, geography, socio-political issues, business, climate, CSR, India policy, deep finance, and marketing.</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>150 cases · self-paced · progress saved locally in this browser</span>
+      <span>Built with the Bleed and Build method</span>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script id="casesData" type="application/json">[{"id": 1, "day": 1, "domain": "Football & Sports", "domainKey": "football", "title": "Transfer valuation modelling", "brief": "A club wants a defensible number before it bids on a striker. Build a valuation model from age, output, and contract length, then flag where the rumoured fee overpays.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football player transfer value dataset", "deliverable": "1-page recommendation memo", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 2, "day": 2, "domain": "Football & Sports", "domainKey": "football", "title": "Expected goals (xG) build", "brief": "The board thinks the number nine is unlucky, not unproductive. Build an xG model and separate finishing skill from shot quality.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football shots xg dataset", "deliverable": "3-slide executive summary", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 3, "day": 3, "domain": "Football & Sports", "domainKey": "football", "title": "Injury-load risk pattern", "brief": "The medical team suspects the fixture pile-up is causing injuries, not just bad luck. Test minutes-load against injury frequency across a season.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football player injuries dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 4, "day": 4, "domain": "Football & Sports", "domainKey": "football", "title": "Matchday ticket pricing", "brief": "Prices have been flat for three seasons while demand clearly isn't. Build a dynamic pricing recommendation by opponent, day of week, and weather.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football stadium attendance dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 5, "day": 5, "domain": "Football & Sports", "domainKey": "football", "title": "Fan segmentation for CRM", "brief": "Marketing is sending the same email to a season-ticket holder and a once-a-year tourist. Cluster fans by spend and matchday behaviour into a segmentation the club can actually act on.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "sports fan engagement dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 6, "day": 6, "domain": "Football & Sports", "domainKey": "football", "title": "Academy ROI diagnostic", "brief": "The academy costs more than a mid-table wage bill. Work out cost per graduate against first-team minutes actually generated.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football youth academy dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 7, "day": 7, "domain": "Football & Sports", "domainKey": "football", "title": "Shirt sponsorship valuation", "brief": "A new sponsor wants proof the shirt is worth the fee they're being asked for. Size the media value of the placement against comparable deals.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football sponsorship deals dataset", "deliverable": "Client-ready briefing note", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 8, "day": 8, "domain": "Football & Sports", "domainKey": "football", "title": "League competitive balance", "brief": "A broadcaster is asking whether the league is getting less watchable. Build a competitive balance index and track it over a decade.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football league standings history dataset", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 9, "day": 9, "domain": "Football & Sports", "domainKey": "football", "title": "Player archetype clustering", "brief": "The recruitment team keeps describing targets in vague scouting language. Cluster players into data-defined archetypes so \"like-for-like\" actually means something.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football player statistics dataset", "deliverable": "3-slide executive summary", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 10, "day": 10, "domain": "Football & Sports", "domainKey": "football", "title": "Attendance forecasting", "brief": "Catering and staffing decisions are made a week out with a guess. Forecast attendance from form, rivalry, and pricing so ops can plan properly.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football stadium attendance dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 11, "day": 11, "domain": "Football & Sports", "domainKey": "football", "title": "Transfer rumour sentiment tracking", "brief": "The club wants to know if a leaked rumour is actually landing well with fans before it goes further. Track sentiment shift across a transfer window.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football transfer news sentiment dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 12, "day": 12, "domain": "Football & Sports", "domainKey": "football", "title": "Referee decision bias study", "brief": "Pundits keep alleging bias toward bigger clubs. Test card and foul rates against club prestige and crowd size, and be honest about what the data can't prove.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football referee decisions dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 13, "day": 13, "domain": "Football & Sports", "domainKey": "football", "title": "Home advantage, post-pandemic", "brief": "Empty stadiums during the pandemic were an accidental natural experiment. Quantify how much home advantage actually came from the crowd.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football matches results dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 14, "day": 14, "domain": "Football & Sports", "domainKey": "football", "title": "IPL auction economics", "brief": "A franchise wants to know if retention is worth it versus rebidding at auction. Compare retention cost against open-auction value for comparable players.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "IPL auction dataset", "deliverable": "Client-ready briefing note", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 15, "day": 15, "domain": "Football & Sports", "domainKey": "football", "title": "NBA lineup efficiency", "brief": "The coaching staff has a hunch about which five-man unit works, but no proof. Rank lineup combinations by plus-minus and minutes played together.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "NBA lineup stats dataset", "deliverable": "1-page recommendation memo", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 16, "day": 16, "domain": "Football & Sports", "domainKey": "football", "title": "Olympic medal prediction", "brief": "A national committee wants a defensible medal-count forecast ahead of the Games. Model medal count against GDP, population, and host-nation effect.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "olympic games medals dataset", "deliverable": "3-slide executive summary", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 17, "day": 17, "domain": "Football & Sports", "domainKey": "football", "title": "F1 pit-stop strategy", "brief": "Strategists want to know if the undercut is worth the tyre risk on a given circuit. Model win probability by stop timing and circuit type.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "formula 1 race data dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 18, "day": 18, "domain": "Football & Sports", "domainKey": "football", "title": "Salary cap efficiency", "brief": "Ownership wants to know if the payroll is actually buying wins. Rank teams by wins generated per dollar of payroll across a league.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "sports team payroll wins dataset", "deliverable": "Excel model with a summary tab", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 19, "day": 19, "domain": "Football & Sports", "domainKey": "football", "title": "Managerial change impact", "brief": "The board wants evidence before firing the manager, not just table position. Measure points-per-game before and after coaching changes league-wide.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football manager changes dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 20, "day": 20, "domain": "Football & Sports", "domainKey": "football", "title": "Academy-to-senior conversion", "brief": "Everyone assumes the pipeline works; nobody has measured it. Build a conversion funnel from youth squad to first-team minutes across clubs.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "football youth academy dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 21, "day": 21, "domain": "Football & Sports", "domainKey": "football", "title": "Betting-odds anomaly screen", "brief": "A regulator wants a first-pass screen for irregular betting patterns, not an accusation. Flag odds movements that don't match on-pitch form.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "football betting odds dataset", "deliverable": "Client-ready briefing note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 22, "day": 22, "domain": "Football & Sports", "domainKey": "football", "title": "Broadcast rights valuation", "brief": "The league is heading into a rights renewal and wants a number grounded in viewership, not vibes. Value rights against comparable league viewership data.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "sports tv viewership ratings dataset", "deliverable": "1-page recommendation memo", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 23, "day": 23, "domain": "Football & Sports", "domainKey": "football", "title": "Cricket powerplay vs death-overs", "brief": "The analytics desk wants to know where the team is actually leaking runs. Break down bowling economy by match phase across a tournament.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "cricket ball by ball dataset", "deliverable": "3-slide executive summary", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 24, "day": 24, "domain": "Football & Sports", "domainKey": "football", "title": "Esports prize pool trends", "brief": "An investor is deciding which title to sponsor. Track prize-pool growth by game title to size where the audience money is actually going.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "esports tournament earnings dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 25, "day": 25, "domain": "Football & Sports", "domainKey": "football", "title": "Women's football commercial growth", "brief": "A federation wants to pitch sponsors on momentum, not just goodwill. Track attendance and sponsorship growth after a major tournament.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "womens football attendance dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 26, "day": 26, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Migration flow mapping", "brief": "A ministry wants to understand where people are actually going, not where policy assumes. Map origin-destination migration flows and isolate the strongest push and pull factors.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "UN Data", "datasetQuery": "international migration flows", "deliverable": "SQL query pack + findings note", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 27, "day": 27, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Slum growth vs planning capacity", "brief": "A city's planning department is losing the race against informal growth. Track built-up slum area against approved housing capacity over a decade.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "urban slum population dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 28, "day": 28, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Basin-level water stress index", "brief": "A regional water authority needs to prioritise which basin gets investment first. Build a water-stress index at the basin level.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "water stress index by basin", "deliverable": "Client-ready briefing note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 29, "day": 29, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Coastal climate vulnerability scoring", "brief": "An insurer wants a defensible way to rank coastal exposure. Score vulnerability from exposure, adaptation capacity, and historical damage.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Our World in Data", "datasetQuery": "climate vulnerability coastal exposure", "deliverable": "1-page recommendation memo", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 30, "day": 30, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Red Sea reroute cost impact", "brief": "A shipping line needs to justify a route change to its board. Size the cost impact of rerouting around a disrupted chokepoint.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "global shipping routes dataset", "deliverable": "3-slide executive summary", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 31, "day": 31, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Shared-basin tension mapping", "brief": "A think tank wants an early-warning map, not a headline. Map shared river and aquifer zones against historical conflict incidents.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "UN Data", "datasetQuery": "transboundary water conflict", "deliverable": "Interactive Tableau dashboard", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 32, "day": 32, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Crop yield vs price volatility", "brief": "A food-security unit wants to know which regions are exposed before the next shock. Cross yield trends against price volatility by region.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "crop yield price volatility", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 33, "day": 33, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Deforestation vs agricultural expansion", "brief": "A conservation NGO needs a number for its next funding pitch. Track canopy loss against cropland expansion over time.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "deforestation satellite dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 34, "day": 34, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Urban heat island mapping", "brief": "A city council wants to know which neighbourhoods to prioritise for tree cover. Map land use against surface temperature within the city.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "urban heat island temperature dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 35, "day": 35, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Infrastructure connectivity index", "brief": "A development bank is deciding where road investment pays off most. Build a connectivity index from road and rail density against GDP per capita.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "infrastructure connectivity index", "deliverable": "Client-ready briefing note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 36, "day": 36, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Disaster exposure vs preparedness spend", "brief": "An aid agency wants to know if preparedness budgets are actually going where the risk is. Compare disaster exposure against preparedness spend by region.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Our World in Data", "datasetQuery": "natural disaster risk preparedness", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 37, "day": 37, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Renewable capacity growth by geography", "brief": "An energy ministry wants to know who's actually winning the transition. Track renewable capacity growth by country or state over a decade.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Our World in Data", "datasetQuery": "renewable energy capacity by country", "deliverable": "3-slide executive summary", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 38, "day": 38, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Demographic dividend window", "brief": "An economic advisor wants to know how long the working-age window stays open. Model the demographic dividend timeline by country.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "working age population demographic dividend", "deliverable": "Interactive Tableau dashboard", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 39, "day": 39, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Regional tourism recovery", "brief": "A tourism board wants to know which markets actually bounced back after a disruption. Track visitor spend recovery by source region.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "tourism arrivals spending dataset", "deliverable": "Excel model with a summary tab", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 40, "day": 40, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Port congestion trend analysis", "brief": "A logistics client is losing money on dwell time and doesn't know where. Track container dwell time trends across major ports.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "port congestion shipping dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 41, "day": 41, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Refugee settlement growth mapping", "brief": "A host government needs to plan services before the camp outgrows them. Map settlement growth against host-region infrastructure strain.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "UN Data", "datasetQuery": "refugee camp population data", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 42, "day": 42, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Air quality vs industrial density", "brief": "A city wants to know which sources are actually driving pollution before it regulates the wrong one. Map PM2.5 trends against industrial density.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "air quality index cities dataset", "deliverable": "Client-ready briefing note", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 43, "day": 43, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Arctic shipping route viability", "brief": "A shipping strategist wants to know if the northern route is commercially real yet. Weigh ice-melt trend against transit-time savings.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "arctic sea ice extent dataset", "deliverable": "1-page recommendation memo", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 44, "day": 44, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Food desert mapping", "brief": "A city health department wants to target grocery investment where it matters. Map grocery access against income by neighbourhood.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "food access research atlas", "deliverable": "3-slide executive summary", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 45, "day": 45, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Cross-border e-commerce friction", "brief": "A retailer expanding regionally wants to know where the real friction is. Compare delivery time and tariff drag by border crossing.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "cross border ecommerce logistics dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 46, "day": 46, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Sea-level exposure by decade", "brief": "A coastal insurer wants exposure by decade, not by century. Model property value at risk under different sea-level scenarios.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Our World in Data", "datasetQuery": "sea level rise projections", "deliverable": "Excel model with a summary tab", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 47, "day": 47, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Rural electrification progress", "brief": "A development agency wants to know if the grid is keeping pace with population growth. Track grid coverage against rural population growth.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "rural electrification access", "deliverable": "SQL query pack + findings note", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 48, "day": 48, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Remittance corridor cost analysis", "brief": "A fintech wants to know which corridor to enter first. Compare cost and volume of remittance flows across major corridors.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "remittance prices worldwide", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 49, "day": 49, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Semiconductor supply-chain shift", "brief": "A manufacturer's board wants to know where the trade is actually moving as de-risking accelerates. Track trade-flow shifts in a key component category.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "semiconductor trade export dataset", "deliverable": "Client-ready briefing note", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 50, "day": 50, "domain": "Geography & Geopolitics", "domainKey": "geography", "title": "Urban transit commute equity", "brief": "A transit authority wants to know who's really being underserved. Map commute-time disparity by income bracket across the city.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "urban commute time survey dataset", "deliverable": "1-page recommendation memo", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 51, "day": 51, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Election forecast build", "brief": "A newsroom wants a number it can defend on air. Combine polling aggregation with a turnout model to build a defensible forecast.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "election polling dataset", "deliverable": "3-slide executive summary", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 52, "day": 52, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Subsidy program impact evaluation", "brief": "A ministry needs a before/after read before the budget renewal debate. Evaluate the impact of a subsidy program against a credible baseline.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "subsidy program evaluation data", "deliverable": "Interactive Tableau dashboard", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 53, "day": 53, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Healthcare access disparity mapping", "brief": "A health ministry suspects access, not just outcomes, is the real gap. Map facility density against outcomes by district.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "healthcare access disparities dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 54, "day": 54, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Education spend vs outcomes gap", "brief": "A state board wants to know if more money is actually buying better outcomes. Compare spend per student against learning outcomes across districts.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "education spending outcomes dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 55, "day": 55, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Income inequality trend read", "brief": "A policy team wants the real trend, not a headline Gini number. Track inequality trend by country and decompose what's driving it.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Our World in Data", "datasetQuery": "income inequality gini coefficient", "deliverable": "One-page dashboard + verbal readout", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 56, "day": 56, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Gender workforce participation trend", "brief": "A labour ministry wants to know which sectors are actually closing the gap. Track female labour-force participation by sector over time.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "female labor force participation", "deliverable": "Client-ready briefing note", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 57, "day": 57, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Sentencing disparity study", "brief": "A justice-reform group needs a rigorous, defensible read, not an accusation. Test sentencing-outcome variance by demographic and jurisdiction.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "data.gov", "datasetQuery": "criminal sentencing data", "deliverable": "1-page recommendation memo", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 58, "day": 58, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Misinformation diffusion mapping", "brief": "A platform trust-and-safety team wants to understand how a claim actually spread before deciding how to respond. Map the network diffusion of a viral claim.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "fake news spread dataset", "deliverable": "3-slide executive summary", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 59, "day": 59, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Vaccination campaign effectiveness", "brief": "A public-health team wants to know which channel actually moved uptake. Compare vaccination uptake against messaging channel across regions.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "vaccination coverage dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 60, "day": 60, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Social media polarization index", "brief": "A research team wants a number for polarization, not just a feeling. Build a polarization index from engagement and network structure.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "social media polarization dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 61, "day": 61, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Union density trend analysis", "brief": "A labour economist wants the long trend, not a single year's headline. Track union membership density by sector over decades.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "union membership statistics", "deliverable": "SQL query pack + findings note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 62, "day": 62, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Minimum wage employment impact", "brief": "A legislature wants a clean before/after read ahead of the next wage-hike vote. Compare employment trend before and after a wage increase.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "minimum wage employment dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 63, "day": 63, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Visa policy labour-market impact", "brief": "An immigration committee wants the actual labour-market effect, not the political framing. Measure the effect of a visa policy change on the labour market.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "migration labor market impact data", "deliverable": "Client-ready briefing note", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 64, "day": 64, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Welfare targeting leakage analysis", "brief": "An auditor wants to know how much of the benefit is reaching the wrong households. Estimate leakage and exclusion error in a benefit scheme.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "welfare program targeting data", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 65, "day": 65, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Press freedom index trend", "brief": "A watchdog group wants the trend line, not just this year's score. Track press-freedom index movement against political transitions.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Our World in Data", "datasetQuery": "press freedom index by country", "deliverable": "3-slide executive summary", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 66, "day": 66, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Voter turnout demographic gap", "brief": "A civic-engagement nonprofit wants to know exactly who to target. Break down turnout gap by age and region.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "voter turnout demographics dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 67, "day": 67, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Housing affordability crisis read", "brief": "A city council wants the real affordability trend, not anecdotes. Track price-to-income ratio by city over time.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "housing prices income dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 68, "day": 68, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Corruption perception vs reform timing", "brief": "A governance NGO wants to know if a reform actually moved the needle. Compare index movement against the timing of governance reforms.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Our World in Data", "datasetQuery": "corruption perceptions index", "deliverable": "SQL query pack + findings note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 69, "day": 69, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Asylum approval rate comparison", "brief": "A legal-aid organisation wants to know where the odds are actually better. Compare asylum approval rates across countries and case types.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "UN Data", "datasetQuery": "asylum applications decisions data", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 70, "day": 70, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Gig-economy earnings volatility", "brief": "A labour advocate wants to quantify precarity, not just describe it. Measure earnings volatility against platform policy changes.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "gig economy earnings dataset", "deliverable": "Client-ready briefing note", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 71, "day": 71, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Campaign finance network mapping", "brief": "A transparency group wants to see who's actually connected to whom. Map donation flows into a network and flag concentration.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "campaign finance contributions data", "deliverable": "1-page recommendation memo", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 72, "day": 72, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "School voucher enrollment shift", "brief": "A district wants to know what actually happened to enrollment after the policy, not what was promised. Track enrollment shift after a voucher program.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "school choice enrollment dataset", "deliverable": "3-slide executive summary", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 73, "day": 73, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Incarceration rate vs reform timing", "brief": "A policy institute wants the trend against actual reform dates, not press releases. Track incarceration rate against the timing of sentencing reforms.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "prison population statistics", "deliverable": "Interactive Tableau dashboard", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 74, "day": 74, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "UBI pilot outcome analysis", "brief": "A policy team wants a sober read of a basic-income pilot, not a headline. Analyse spending and employment effects from pilot data.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "universal basic income pilot dataset", "deliverable": "Excel model with a summary tab", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 75, "day": 75, "domain": "Socio-Political", "domainKey": "sociopolitical", "title": "Judicial backlog diagnosis", "brief": "A court administrator wants to know where the backlog is actually building. Track case pendency against court capacity over time.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov", "datasetQuery": "court case backlog statistics", "deliverable": "SQL query pack + findings note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 76, "day": 76, "domain": "Business", "domainKey": "business", "title": "Customer churn prediction", "brief": "A subscription business is losing customers it didn't see coming. Build a churn model from behavioural signals and flag the at-risk segment worth saving.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "customer churn dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 77, "day": 77, "domain": "Business", "domainKey": "business", "title": "Dynamic pricing strategy", "brief": "Pricing has been static while demand clearly isn't. Estimate price elasticity by segment and recommend where to flex.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail pricing elasticity dataset", "deliverable": "Client-ready briefing note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 78, "day": 78, "domain": "Business", "domainKey": "business", "title": "Supply chain bottleneck diagnosis", "brief": "Lead times are creeping up and nobody can point to why. Diagnose where variance is actually building across the network.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "supply chain logistics dataset", "deliverable": "1-page recommendation memo", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 79, "day": 79, "domain": "Business", "domainKey": "business", "title": "M&A synergy sizing", "brief": "The deal team needs a defensible synergy number before the board meeting. Size cost and revenue synergy for a comparable transaction.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "mergers acquisitions dataset", "deliverable": "3-slide executive summary", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 80, "day": 80, "domain": "Business", "domainKey": "business", "title": "Market entry attractiveness scoring", "brief": "The strategy team has three candidate markets and one budget. Score attractiveness across markets on a consistent, defensible basis.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "ease of doing business index", "deliverable": "Interactive Tableau dashboard", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 81, "day": 81, "domain": "Business", "domainKey": "business", "title": "Product cannibalization check", "brief": "The new SKU launched well but existing-line sales dipped right after. Test whether the new product is growing the category or eating it.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail sales product dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 82, "day": 82, "domain": "Business", "domainKey": "business", "title": "Customer lifetime value modelling", "brief": "Marketing is spending the same on every acquisition channel regardless of the customers it brings in. Model CLV by channel and rank where the budget should actually go.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "customer lifetime value dataset", "deliverable": "SQL query pack + findings note", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 83, "day": 83, "domain": "Business", "domainKey": "business", "title": "Marketing mix ROI attribution", "brief": "The CMO wants to know which channel is actually driving revenue, not just running expensively. Attribute ROI across the marketing mix.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "marketing campaign performance dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 84, "day": 84, "domain": "Business", "domainKey": "business", "title": "Workforce attrition signal analysis", "brief": "HR wants to know who's at flight risk before the exit interview. Build attrition signals from role, tenure, and engagement data.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "employee attrition dataset", "deliverable": "Client-ready briefing note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 85, "day": 85, "domain": "Business", "domainKey": "business", "title": "PE due-diligence QoE screen", "brief": "A private-equity associate needs to flag quality-of-earnings issues before the IC meeting. Screen the target's financials for red flags.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company financial statements dataset", "deliverable": "1-page recommendation memo", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 86, "day": 86, "domain": "Business", "domainKey": "business", "title": "Retail footfall vs conversion benchmark", "brief": "Some stores convert footfall into sales far better than others and nobody's asked why. Benchmark footfall against conversion by location.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail store sales dataset", "deliverable": "3-slide executive summary", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 87, "day": 87, "domain": "Business", "domainKey": "business", "title": "E-commerce funnel diagnosis", "brief": "Conversion has been flat for two quarters. Diagnose exactly where customers are dropping off in the funnel.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "ecommerce conversion funnel dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 88, "day": 88, "domain": "Business", "domainKey": "business", "title": "Brand health tracking", "brief": "Marketing wants to know if the brand is actually gaining ground on competitors, not just spending more. Track awareness and consideration trend against rivals.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "brand tracking survey dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 89, "day": 89, "domain": "Business", "domainKey": "business", "title": "ESG scoring methodology build", "brief": "An investor wants a scoring method it can defend to its own LPs. Build a comparative ESG score across a sector.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company ESG scores dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 90, "day": 90, "domain": "Business", "domainKey": "business", "title": "Startup valuation cross-check", "brief": "A founder's ask needs a reality check before the term sheet. Cross-check comparable-company and DCF valuations.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "startup funding valuation dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 91, "day": 91, "domain": "Business", "domainKey": "business", "title": "Subscription cohort economics", "brief": "The board wants to know if new cohorts are actually better than old ones. Track cohort retention and expansion revenue over time.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "SaaS subscription cohort dataset", "deliverable": "Client-ready briefing note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 92, "day": 92, "domain": "Business", "domainKey": "business", "title": "Competitive feature-pricing gap", "brief": "Sales keeps losing deals to one competitor and nobody's mapped why. Build a feature and pricing gap analysis against the top two rivals.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "competitor pricing dataset", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 93, "day": 93, "domain": "Business", "domainKey": "business", "title": "Working capital cycle diagnosis", "brief": "The CFO wants cash freed up without touching the P&L. Diagnose where the cash-conversion cycle is actually stuck.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company financial statements dataset", "deliverable": "3-slide executive summary", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 94, "day": 94, "domain": "Business", "domainKey": "business", "title": "Pricing power vs input costs", "brief": "Margins are under pressure and leadership wants to know if it's a pricing problem or a cost problem. Track margin trend against input-cost pass-through.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "commodity prices company margins dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 95, "day": 95, "domain": "Business", "domainKey": "business", "title": "Store network rationalization", "brief": "The retail network has stores that clearly shouldn't exist anymore, but nobody's built the case. Recommend close/keep/expand by unit economics.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail store performance dataset", "deliverable": "Excel model with a summary tab", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 96, "day": 96, "domain": "Business", "domainKey": "business", "title": "Loyalty program ROI", "brief": "Finance suspects the loyalty programme is a cost centre dressed up as a growth lever. Measure incremental spend from members versus non-members.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail loyalty program dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 97, "day": 97, "domain": "Business", "domainKey": "business", "title": "Cross-sell opportunity sizing", "brief": "The category team is convinced there's a bundling opportunity but hasn't sized it. Run a basket analysis and size the cross-sell opportunity.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "market basket analysis dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 98, "day": 98, "domain": "Business", "domainKey": "business", "title": "Vendor concentration risk", "brief": "Procurement wants to know how exposed the business is to a single supplier before the next negotiation. Map spend concentration across the vendor base.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "supply chain vendor spend dataset", "deliverable": "Client-ready briefing note", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 99, "day": 99, "domain": "Business", "domainKey": "business", "title": "Post-merger synergy tracking", "brief": "The integration office promised synergies eighteen months ago and needs a real read now. Track synergy realization against the original plan.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company financial statements dataset", "deliverable": "1-page recommendation memo", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 100, "day": 100, "domain": "Business", "domainKey": "business", "title": "Category SKU rationalization", "brief": "A retail category has too many SKUs and not enough shelf space. Recommend which SKUs to cut using sales and margin data.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "retail category sales dataset", "deliverable": "3-slide executive summary", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 101, "day": 101, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Corporate carbon footprint benchmarking", "brief": "A sustainability head wants to know if the company is actually ahead or behind its sector. Benchmark Scope 1 and 2 emissions intensity against peers.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "corporate carbon emissions dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 102, "day": 102, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Climate finance flow tracking", "brief": "A donor wants to know if adaptation money is reaching the regions that need it most. Track climate-finance flows by recipient region against exposure.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "climate adaptation finance flows", "deliverable": "Excel model with a summary tab", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 103, "day": 103, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Renewable PPA cost-benefit", "brief": "A corporate buyer needs a clean-energy business case before signing a 10-year contract. Evaluate the cost-benefit of a renewable power purchase agreement.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "renewable energy price dataset", "deliverable": "SQL query pack + findings note", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 104, "day": 104, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Carbon credit market pricing", "brief": "A trading desk wants to know if voluntary carbon credits are actually holding value. Track price trends by project type across the voluntary market.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "carbon credits market dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 105, "day": 105, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Net-zero pathway modelling", "brief": "The sustainability team has a 2030 target and no credible path to it. Model an emissions-reduction trajectory against the stated target.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Our World in Data", "datasetQuery": "co2 emissions by country", "deliverable": "Client-ready briefing note", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 106, "day": 106, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Climate disclosure gap analysis", "brief": "An investor wants to know which portfolio companies are disclosure-ready before the next reporting cycle. Score TCFD-aligned disclosure completeness across a sector.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "corporate climate disclosure dataset", "deliverable": "1-page recommendation memo", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 107, "day": 107, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Extreme weather insurance losses", "brief": "A reinsurer wants to know if pricing is keeping pace with the actual loss trend. Track insured losses against climate-event frequency over time.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "natural disaster insurance losses dataset", "deliverable": "3-slide executive summary", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 108, "day": 108, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Circular economy material flows", "brief": "A manufacturer wants to know where material is actually leaking out of the loop. Map recovery and recycling rates across the supply chain.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "circular economy waste dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 109, "day": 109, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Green bond issuance trends", "brief": "A bank's DCM desk wants to know if the green premium is real. Track green-bond issuance volume and pricing premium by sector.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "green bond issuance dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 110, "day": 110, "domain": "Climate & Sustainability", "domainKey": "climate", "title": "Climate migration risk mapping", "brief": "A humanitarian planner wants an early-warning view, not a retrospective one. Combine climate exposure with displacement risk by region.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "UN Data", "datasetQuery": "climate displacement risk data", "deliverable": "SQL query pack + findings note", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 111, "day": 111, "domain": "CSR & ESG", "domainKey": "csr", "title": "CSR fund utilization tracking", "brief": "A CSR head needs to know where committed money isn't actually being spent. Compare committed versus disbursed spend against Schedule VII heads.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "CSR spending India dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 112, "day": 112, "domain": "CSR & ESG", "domainKey": "csr", "title": "NGO due-diligence scoring", "brief": "A foundation has a shortlist of NGOs and a grant deadline. Score them on governance and financial health before the grant goes out.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "nonprofit financial health dataset", "deliverable": "Client-ready briefing note", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 113, "day": 113, "domain": "CSR & ESG", "domainKey": "csr", "title": "SROI modelling for a livelihoods program", "brief": "The program team needs a defensible number for the impact report. Calculate social return on investment for a livelihoods intervention.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "social impact program dataset", "deliverable": "1-page recommendation memo", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 114, "day": 114, "domain": "CSR & ESG", "domainKey": "csr", "title": "CSR spend benchmarking by sector", "brief": "A company wants to know if it's actually keeping pace with peers, not just meeting the legal minimum. Compare CSR spend as a share of profit across a sector.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "corporate CSR spending dataset", "deliverable": "3-slide executive summary", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 115, "day": 115, "domain": "CSR & ESG", "domainKey": "csr", "title": "Impact assessment baseline-to-endline", "brief": "The evaluation is due and the only question that matters is whether anything actually changed. Measure outcome shift across the program's evaluation cycle.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "program evaluation survey dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 116, "day": 116, "domain": "CSR & ESG", "domainKey": "csr", "title": "ESG rating divergence study", "brief": "An investor keeps seeing two agencies score the same company completely differently and wants to know why. Explain the divergence in methodology terms.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "ESG ratings comparison dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 117, "day": 117, "domain": "CSR & ESG", "domainKey": "csr", "title": "Employee volunteering program ROI", "brief": "HR believes the volunteering program helps retention but has never measured it. Measure participation against a retention or engagement outcome.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "employee engagement survey dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 118, "day": 118, "domain": "CSR & ESG", "domainKey": "csr", "title": "Water stewardship program impact", "brief": "A company claims to be \"water positive\" and sustainability wants to know if the claim survives scrutiny. Check the claim against basin-level water data.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "water stress index by basin", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 119, "day": 119, "domain": "CSR & ESG", "domainKey": "csr", "title": "Supply-chain labor audit trends", "brief": "The compliance team wants to know if supplier conditions are actually improving or just being re-flagged. Track audit-finding categories across a supplier base over time.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "supply chain labor audit dataset", "deliverable": "Client-ready briefing note", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 120, "day": 120, "domain": "CSR & ESG", "domainKey": "csr", "title": "CSR governance benchmarking", "brief": "A board wants to know if its CSR oversight structure is actually best-practice. Compare board-level CSR governance structures across comparable companies.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "corporate governance CSR dataset", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 121, "day": 121, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "State election result analysis", "brief": "A newsroom wants the real story behind a state result, not the headline margin. Explain the outcome through turnout, community, and incumbency data.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "Indian state election results dataset", "deliverable": "3-slide executive summary", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 122, "day": 122, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "GST collection trend diagnosis", "brief": "A finance ministry team wants to know if a collection dip is seasonal or structural. Track monthly GST collections against sectoral activity.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov.in", "datasetQuery": "GST collection statistics", "deliverable": "Interactive Tableau dashboard", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 123, "day": 123, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "MGNREGA fund utilization analysis", "brief": "A policy analyst wants to know if fund release is actually matching demand for work. Compare work-demand against fund utilization by state.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov.in", "datasetQuery": "MGNREGA employment data", "deliverable": "Excel model with a summary tab", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 124, "day": 124, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "Farm-law repeal impact study", "brief": "An agri-economist wants a clean before/after read, not a political one. Measure the effect of the repeal on a specific agricultural market.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "India agricultural market prices dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 125, "day": 125, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "PM-KISAN targeting efficiency", "brief": "An auditor wants to know how much of the benefit is reaching the intended farmers. Estimate coverage and leakage in the direct-benefit-transfer scheme.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov.in", "datasetQuery": "PM-KISAN beneficiary data", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 126, "day": 126, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "State fiscal health comparison", "brief": "A ratings analyst wants to rank states by fiscal risk, not headline growth. Compare debt-to-GSDP and revenue-deficit trends across states.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "World Bank Open Data", "datasetQuery": "India state fiscal indicators", "deliverable": "Client-ready briefing note", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 127, "day": 127, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "Delimitation and representation analysis", "brief": "A political scientist wants to model impact before the debate turns purely political. Model how a seat redistribution could shift representation.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "India constituency population dataset", "deliverable": "1-page recommendation memo", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 128, "day": 128, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "Judiciary case pendency diagnosis", "brief": "A court administrator wants to know where the backlog is actually building. Track pendency trend by court level over the last decade.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov.in", "datasetQuery": "court case pendency data", "deliverable": "3-slide executive summary", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 129, "day": 129, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "RBI rate transmission analysis", "brief": "An economist wants to know if a repo-rate cut is actually reaching borrowers. Measure how the change passed through to bank lending rates.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "India interest rates dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 130, "day": 130, "domain": "India Politics & Public Policy", "domainKey": "indiapolitics", "title": "Urban-rural digital divide mapping", "brief": "An education policy team wants to know if connectivity gaps are driving outcome gaps. Map internet penetration against education outcomes by district.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "data.gov.in", "datasetQuery": "digital access India district data", "deliverable": "Excel model with a summary tab", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 131, "day": 131, "domain": "Deep Finance", "domainKey": "finance", "title": "DCF valuation build", "brief": "An analyst needs a defensible intrinsic value before the pitch, not just a market multiple. Build a DCF and stress-test the discount-rate assumption.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company financial statements dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 132, "day": 132, "domain": "Deep Finance", "domainKey": "finance", "title": "Bank NPA trend diagnosis", "brief": "A credit analyst wants to know if asset quality is turning before the market notices. Track non-performing asset ratios against the credit cycle.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "bank non performing assets dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 133, "day": 133, "domain": "Deep Finance", "domainKey": "finance", "title": "Credit risk scoring model", "brief": "A lender wants a first-pass score to triage applications, not a black box. Build a basic default-risk score from financial ratios.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "credit risk dataset", "deliverable": "Client-ready briefing note", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 134, "day": 134, "domain": "Deep Finance", "domainKey": "finance", "title": "IPO pricing analysis", "brief": "A banker wants to know if recent IPOs are being priced fairly. Compare offer pricing against post-listing performance across recent issues.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "IPO performance dataset", "deliverable": "1-page recommendation memo", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 135, "day": 135, "domain": "Deep Finance", "domainKey": "finance", "title": "Yield curve read", "brief": "A macro desk wants a clean signal read, not a hot take. Interpret what a yield curve's shape is signalling about growth expectations.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "bond yield curve dataset", "deliverable": "3-slide executive summary", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 136, "day": 136, "domain": "Deep Finance", "domainKey": "finance", "title": "Portfolio optimization exercise", "brief": "A wealth advisor wants an allocation that's actually efficient, not just diversified-sounding. Build an efficient-frontier allocation across a given asset set.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "stock market returns dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 137, "day": 137, "domain": "Deep Finance", "domainKey": "finance", "title": "Options strategy payoff analysis", "brief": "A trading desk wants the payoff and breakeven mapped before committing capital. Model payoff and breakeven for a basic options strategy.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "options trading data dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 138, "day": 138, "domain": "Deep Finance", "domainKey": "finance", "title": "M&A deal premium analysis", "brief": "A corp-dev team wants to know if a rumoured premium is in line with the market. Compare acquisition premiums paid across a sector's recent deals.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "mergers acquisitions dataset", "deliverable": "SQL query pack + findings note", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 139, "day": 139, "domain": "Deep Finance", "domainKey": "finance", "title": "Working capital financing comparison", "brief": "A treasurer wants the cheapest way to bridge a cash gap, not the most familiar one. Compare the true cost of different short-term financing structures.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "company financial statements dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 140, "day": 140, "domain": "Deep Finance", "domainKey": "finance", "title": "Currency hedging cost-benefit", "brief": "An exporter's CFO wants to know if hedging is worth the cost this quarter. Evaluate hedging cost against currency exposure.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "foreign exchange rates dataset", "deliverable": "Client-ready briefing note", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 141, "day": 141, "domain": "Core Marketing", "domainKey": "marketing", "title": "Ad creative performance testing", "brief": "The creative team is convinced their favourite version is winning and hasn't checked. Compare creative-variant performance across a live campaign.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "ad campaign performance dataset", "deliverable": "1-page recommendation memo", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 142, "day": 142, "domain": "Core Marketing", "domainKey": "marketing", "title": "Marketing attribution model build", "brief": "The CMO wants to know which channel is actually driving conversions, not just touching them last. Build a multi-touch attribution model across channels.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "marketing attribution dataset", "deliverable": "3-slide executive summary", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}, {"id": 143, "day": 143, "domain": "Core Marketing", "domainKey": "marketing", "title": "Customer segmentation for targeting", "brief": "The next campaign brief needs real segments, not \"everyone who bought once.\" Cluster customers into targetable segments from behavioural data.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "customer segmentation dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "After you finish, ask AI what a rival firm's analyst would flag as the weakest part of your argument."}, {"id": 144, "day": 144, "domain": "Core Marketing", "domainKey": "marketing", "title": "NPS driver analysis", "brief": "Leadership wants to know exactly what's driving detractor scores, not just the topline number. Identify the strongest drivers behind promoter versus detractor responses.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "customer satisfaction NPS dataset", "deliverable": "Excel model with a summary tab", "aiTip": "Ask AI to generate the three follow-up questions a client would ask after seeing this \u2014 then answer them yourself before you move on."}, {"id": 145, "day": 145, "domain": "Core Marketing", "domainKey": "marketing", "title": "Influencer marketing ROI", "brief": "The brand team wants proof the influencer spend converted, not just impressions. Measure incremental sales attributable to an influencer campaign.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "influencer marketing dataset", "deliverable": "SQL query pack + findings note", "aiTip": "Run your own analysis first. Then ask AI to pressure-test the finding \u2014 what's the strongest counter-argument to it?"}, {"id": 146, "day": 146, "domain": "Core Marketing", "domainKey": "marketing", "title": "Pricing psychology A/B read", "brief": "Pricing ran a test and nobody's read the result properly yet. Analyze a price-point test's effect on conversion.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "ecommerce pricing ab test dataset", "deliverable": "One-page dashboard + verbal readout", "aiTip": "After your first pass, ask AI to suggest one cut of the data you didn't try, and explain why it might change the story."}, {"id": 147, "day": 147, "domain": "Core Marketing", "domainKey": "marketing", "title": "Brand tracker deep-dive", "brief": "A brand metric dropped last wave and marketing wants to know why before the next survey. Diagnose the decline using tracking survey data.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "brand tracking survey dataset", "deliverable": "Client-ready briefing note", "aiTip": "Draft the executive framing with AI only after you've locked the numbers yourself \u2014 don't let it write the insight."}, {"id": 148, "day": 148, "domain": "Core Marketing", "domainKey": "marketing", "title": "Email campaign performance diagnosis", "brief": "Open rates look fine but conversions don't. Diagnose exactly where the drop-off is happening across the email sequence.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "email marketing campaign dataset", "deliverable": "1-page recommendation memo", "aiTip": "Ask AI to play devil's advocate: what confound could explain this pattern besides the one you picked?"}, {"id": 149, "day": 149, "domain": "Core Marketing", "domainKey": "marketing", "title": "Social media engagement benchmarking", "brief": "Social wants to know if their engagement rate is actually competitive or just looks busy. Benchmark engagement rate against category peers.", "tools": ["SQL", "Excel", "Tableau"], "datasetSource": "Kaggle", "datasetQuery": "social media engagement dataset", "deliverable": "3-slide executive summary", "aiTip": "Once you have a result, ask AI to translate it into a one-sentence decision a non-analyst could act on."}, {"id": 150, "day": 150, "domain": "Core Marketing", "domainKey": "marketing", "title": "Churn-prevention campaign design", "brief": "Retention wants a win-back campaign sized before budget is committed. Design and size a win-back campaign from churn-risk segments.", "tools": ["SQL", "Excel", "Tableau", "Python"], "datasetSource": "Kaggle", "datasetQuery": "customer churn dataset", "deliverable": "Interactive Tableau dashboard", "aiTip": "Use AI to stress-test your sample size and check whether the finding would survive a skeptical partner's questions."}]</script>
+<script>
+(function () {
+  const CASES = JSON.parse(document.getElementById('casesData').textContent);
+  const STORAGE_KEY = 'ledger-100-progress-v1';
+
+  const DOMAINS = [
+    { key: 'football', label: 'Football & Sports', color: 'var(--football)' },
+    { key: 'geography', label: 'Geography', color: 'var(--geography)' },
+    { key: 'sociopolitical', label: 'Socio-Political', color: 'var(--sociopolitical)' },
+    { key: 'business', label: 'Business', color: 'var(--business)' },
+    { key: 'climate', label: 'Climate & Sustainability', color: 'var(--climate)' },
+    { key: 'csr', label: 'CSR & ESG', color: 'var(--csr)' },
+    { key: 'indiapolitics', label: 'India Politics & Policy', color: 'var(--indiapolitics)' },
+    { key: 'finance', label: 'Deep Finance', color: 'var(--finance)' },
+    { key: 'marketing', label: 'Core Marketing', color: 'var(--marketing)' },
+  ];
+  const TOOLS = ['SQL', 'Excel', 'Tableau', 'Python'];
+
+  const SOURCE_LINKS = {
+    'Kaggle': (q) => `https://www.kaggle.com/search?q=${encodeURIComponent(q)}`,
+    'World Bank Open Data': () => `https://databank.worldbank.org/source/world-development-indicators`,
+    'Our World in Data': (q) => `https://ourworldindata.org/search?q=${encodeURIComponent(q)}`,
+    'data.gov': (q) => `https://catalog.data.gov/dataset?q=${encodeURIComponent(q)}`,
+    'data.gov.in': (q) => `https://www.data.gov.in/search?title=${encodeURIComponent(q)}`,
+    'UN Data': (q) => `https://data.un.org/Search.aspx?q=${encodeURIComponent(q)}`,
+  };
+  function datasetLink(source, query) {
+    const b = SOURCE_LINKS[source];
+    return b ? b(query) : '#';
+  }
+
+  function loadProgress() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveProgress(state) {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+  let progress = loadProgress();
+
+  function setStatus(id, status) {
+    const prev = progress[id] || {};
+    progress[id] = { ...prev, status, completedAt: status === 'done' ? todayKey() : (prev.completedAt || null) };
+    saveProgress(progress);
+    renderAll();
+  }
+
+  function statusOf(id) { return (progress[id] && progress[id].status) || 'not-started'; }
+
+  function computeStats() {
+    const values = Object.values(progress);
+    const done = values.filter(v => v.status === 'done').length;
+    const byDomain = {};
+    DOMAINS.forEach(d => byDomain[d.key] = 0);
+    CASES.forEach(c => { if (statusOf(c.id) === 'done') byDomain[c.domainKey]++; });
+    return { done, byDomain };
+  }
+
+  /* ---------- HERO DISC ---------- */
+  function renderDisc() {
+    const svg = document.getElementById('discSvg');
+    const size = 560, cx = size/2, cy = size/2, r = 240, tick = 7;
+    let html = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--slate-line)" stroke-width="1"/>`;
+    const domainColorVar = {
+      football: 'var(--football)', geography: 'var(--geography)', sociopolitical: 'var(--sociopolitical)', business: 'var(--business)',
+      climate: 'var(--climate)', csr: 'var(--csr)', indiapolitics: 'var(--indiapolitics)', finance: 'var(--finance)', marketing: 'var(--marketing)'
+    };
+    CASES.forEach((c, i) => {
+      const angle = (i / CASES.length) * Math.PI * 2 - Math.PI / 2;
+      const x1 = cx + Math.cos(angle) * (r - tick);
+      const y1 = cy + Math.sin(angle) * (r - tick);
+      const x2 = cx + Math.cos(angle) * (r + tick);
+      const y2 = cy + Math.sin(angle) * (r + tick);
+      const done = statusOf(c.id) === 'done';
+      const color = domainColorVar[c.domainKey];
+      html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${done ? 5 : 2.5}" stroke-opacity="${done ? 1 : 0.35}" stroke-linecap="round"/>`;
+    });
+    svg.innerHTML = html;
+  }
+
+  function renderHeroStats() {
+    const stats = computeStats();
+    document.getElementById('discCenterNum').textContent = stats.done + '/' + CASES.length;
+    document.getElementById('navProgress').textContent = stats.done + ' / ' + CASES.length;
+    DOMAINS.forEach(d => {
+      const el = document.querySelector(`[data-done-for="${d.key}"]`);
+      if (el) el.textContent = stats.byDomain[d.key] + ' closed';
+    });
+  }
+
+  /* ---------- FILTERS + GRID ---------- */
+  let activeDomain = 'all';
+  let activeTool = 'all';
+
+  function renderFilterPills() {
+    const domainWrap = document.getElementById('domainFilters');
+    domainWrap.innerHTML = '';
+    const allPill = makePill('All domains', activeDomain === 'all', () => { activeDomain = 'all'; renderAll(); });
+    domainWrap.appendChild(allPill);
+    DOMAINS.forEach(d => {
+      domainWrap.appendChild(makePill(d.label, activeDomain === d.key, () => {
+        activeDomain = activeDomain === d.key ? 'all' : d.key; renderAll();
+      }));
+    });
+
+    const toolWrap = document.getElementById('toolFilters');
+    toolWrap.innerHTML = '';
+    toolWrap.appendChild(makePill('All tools', activeTool === 'all', () => { activeTool = 'all'; renderAll(); }));
+    TOOLS.forEach(t => {
+      toolWrap.appendChild(makePill(t, activeTool === t, () => {
+        activeTool = activeTool === t ? 'all' : t; renderAll();
+      }));
+    });
+  }
+  function makePill(label, active, onClick) {
+    const btn = document.createElement('button');
+    btn.className = 'filter-pill' + (active ? ' active' : '');
+    btn.textContent = label;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('caseGrid');
+    const filtered = CASES.filter(c => {
+      if (activeDomain !== 'all' && c.domainKey !== activeDomain) return false;
+      if (activeTool !== 'all' && c.tools.indexOf(activeTool) === -1) return false;
+      return true;
+    });
+    grid.innerHTML = '';
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="empty-state">No cases match those filters.</div>';
+      return;
+    }
+    filtered.forEach(c => {
+      const status = statusOf(c.id);
+      const card = document.createElement('button');
+      card.className = 'case-card';
+      card.innerHTML = `
+        <div class="case-top">
+          <span class="case-day">Day ${String(c.day).padStart(3,'0')}</span>
+          <span class="status-dot ${status}">${status === 'done' ? '✓' : ''}</span>
+        </div>
+        <h4 class="case-title">${c.title}</h4>
+        <p class="case-brief">${c.brief}</p>
+        <div class="case-tags">
+          <span class="domain-tag" style="color:${domainVarOf(c.domainKey)}; border:1px solid ${domainHexOf(c.domainKey)}44;">${c.domain}</span>
+          ${c.tools.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      `;
+      card.addEventListener('click', () => openModal(c.id));
+      grid.appendChild(card);
+    });
+  }
+  function domainVarOf(key) {
+    return {
+      football: 'var(--football)', geography: 'var(--geography)', sociopolitical: 'var(--sociopolitical)', business: 'var(--business)',
+      climate: 'var(--climate)', csr: 'var(--csr)', indiapolitics: 'var(--indiapolitics)', finance: 'var(--finance)', marketing: 'var(--marketing)'
+    }[key];
+  }
+  function domainHexOf(key) {
+    return {
+      football: '#5c8a63', geography: '#b8874f', sociopolitical: '#6b7bb0', business: '#a35a52',
+      climate: '#4a8f8a', csr: '#8a9a4f', indiapolitics: '#c15b2f', finance: '#3f6a8a', marketing: '#8a4f7a'
+    }[key];
+  }
+
+  /* ---------- MODAL ---------- */
+  function openModal(id) {
+    const c = CASES.find(x => x.id === id);
+    if (!c) return;
+    const status = statusOf(c.id);
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <button class="modal-close" id="modalCloseBtn">✕</button>
+      <span class="domain-tag" style="color:${domainVarOf(c.domainKey)}; border:1px solid ${domainHexOf(c.domainKey)}44; padding:4px 10px;">${c.domain} · Day ${String(c.day).padStart(3,'0')}</span>
+      <h4>${c.title}</h4>
+      <p class="m-brief">${c.brief}</p>
+      <div class="modal-grid">
+        <div class="m-box"><div class="m-label">Tool stack</div>${c.tools.join(' · ')}</div>
+        <div class="m-box"><div class="m-label">Deliverable</div>${c.deliverable}</div>
+      </div>
+      <div class="m-box" style="margin-bottom:16px;">
+        <div class="m-label">Dataset</div>
+        <div style="font-size:13px; color:var(--bone-dim); margin-bottom:8px;">${c.datasetSource} — "${c.datasetQuery}"</div>
+        <a href="${datasetLink(c.datasetSource, c.datasetQuery)}" target="_blank" rel="noreferrer" style="font-size:13px; font-weight:600; text-decoration:underline;">Open ${c.datasetSource} ↗</a>
+      </div>
+      <div class="ai-box">
+        <div class="m-label">AI-assist — after your own pass</div>
+        <div style="font-size:13px; line-height:1.5;">${c.aiTip}</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-status="not-started" style="flex:1; justify-content:center;">Not started</button>
+        <button class="btn" data-status="in-progress" style="flex:1; justify-content:center;">In progress</button>
+        <button class="btn" data-status="done" style="flex:1; justify-content:center;">Done</button>
+      </div>
+    `;
+    body.querySelectorAll('[data-status]').forEach(btn => {
+      if (btn.getAttribute('data-status') === status) { btn.classList.add('btn-solid'); }
+      btn.addEventListener('click', () => {
+        setStatus(c.id, btn.getAttribute('data-status'));
+        openModal(c.id);
+      });
+    });
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target.id === 'modalBackdrop') closeModal();
+  });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  /* ---------- HERO BUBBLES + NAV BUTTON ---------- */
+  DOMAINS.forEach(d => {
+    const bubble = document.getElementById('bubble-' + d.key);
+    if (bubble) bubble.addEventListener('click', () => {
+      activeDomain = d.key; renderAll();
+      document.getElementById('explore').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  function nextOpenCase(domainKey) {
+    const pool = domainKey ? CASES.filter(c => c.domainKey === domainKey) : CASES;
+    return pool.find(c => statusOf(c.id) !== 'done') || pool[0];
+  }
+
+  document.getElementById('startCaseBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    const next = nextOpenCase(null);
+    if (next) openModal(next.id);
+  });
+
+  /* ---------- GET STARTED FORM ---------- */
+  document.getElementById('gsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const domain = document.getElementById('gsDomain').value;
+    const note = document.getElementById('gsNote').value.trim();
+    const next = nextOpenCase(domain);
+    if (!next) return;
+    if (statusOf(next.id) === 'not-started') setStatus(next.id, 'in-progress');
+    if (note) {
+      progress[next.id] = { ...(progress[next.id] || {}), note };
+      saveProgress(progress);
+    }
+    document.getElementById('gsDayNum').textContent = 'Day ' + String(next.day).padStart(3, '0');
+    document.getElementById('gsCaseTitle').textContent = next.title;
+    document.getElementById('gsSuccess').classList.add('show');
+    document.getElementById('gsForm').style.display = 'none';
+    document.getElementById('gsViewBtn').onclick = () => openModal(next.id);
+  });
+
+  /* ---------- REVEAL ON SCROLL ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in-view'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+  function renderAll() {
+    renderDisc();
+    renderHeroStats();
+    renderFilterPills();
+    renderGrid();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
